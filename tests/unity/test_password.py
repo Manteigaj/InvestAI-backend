@@ -18,5 +18,8 @@ def test_hash_password():
 
     assert hashed_password != password
 
+def test_verify_hash_password():
+    password = "password12345"
+    hashed_password = hash_password(password)
 
 
