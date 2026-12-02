@@ -1,5 +1,5 @@
 from pathlib import Path
-from app.dependencies.read_file import read_xp_investment_portfolio
+from app.services.read_file import read_xp_investment_portfolio
 
 def test_read_xp_investment_portfolio():
 

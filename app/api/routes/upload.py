@@ -1,8 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, File, UploadFile
 from app.dependencies import get_current_user_by_id, get_db
+from app.services.portfolio_calculator import price_calculate
 from sqlalchemy.orm import Session
-from app.dependencies.read_file import read_xp_investment_portfolio
+from app.services.read_file import read_xp_investment_portfolio
+from dotenv import load_dotenv
 router = APIRouter()
+
+load_dotenv()
 
 @router.post("/upload")
 def upload(file: UploadFile = File(...), current_user=Depends(get_current_user_by_id), db:Session = Depends(get_db)):
@@ -18,6 +22,8 @@ def upload(file: UploadFile = File(...), current_user=Depends(get_current_user_b
 
     finally:
         file.file.close()
+
+    assets = price_calculate(assets)
 
     if not assets:
         raise HTTPException(status_code=400, detail="the uploaded file is empty")
