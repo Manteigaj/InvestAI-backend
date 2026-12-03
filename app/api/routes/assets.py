@@ -17,9 +17,7 @@ client = AsyncBrapi(api_key=api_key)
 async def get_quote(ticker: str):
     try:
         quote = await client.quote.retrieve(tickers=ticker)
-        return {
-            "ticker": quote.results[0].symbol,
-            "price": quote.results[0].regular_market_price,
-        }
+        return quote
+
     except NotFoundError:
         raise HTTPException(status_code=404, detail="Ticker Not Found")

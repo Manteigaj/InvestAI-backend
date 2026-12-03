@@ -1,9 +1,17 @@
 from sqlalchemy.orm import Mapped, MappedColumn, relationship
-from sqlalchemy import String, ForeignKey
+from sqlalchemy import String, ForeignKey, UniqueConstraint
 from app.db.base import Base
 
 class Portfolio(Base):
     __tablename__ = "portfolio"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "name",
+            "user_id",
+            name="unique_portfolio_name",
+        ),
+    )
 
     id: Mapped[int] = MappedColumn(
         primary_key=True,
@@ -11,7 +19,6 @@ class Portfolio(Base):
 
     name: Mapped[str] = MappedColumn(
         String(20),
-        unique=True,
         nullable=False,
     )
 
@@ -27,5 +34,7 @@ class Portfolio(Base):
 
     portfolio_asset: Mapped[list["PortfolioAsset"]] = relationship(
         "PortfolioAsset",
-        back_populates="portfolio"
+        back_populates="portfolio",
+        cascade="all, delete-orphan"
     )
+

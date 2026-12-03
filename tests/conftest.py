@@ -6,6 +6,8 @@ from sqlalchemy.pool import StaticPool
 from app.db.base import Base
 from app.dependencies.database import get_db
 from app.main import app
+from app.core.security import hash_password
+from app.models.user import User
 
 @pytest.fixture
 def session():
@@ -15,7 +17,7 @@ def session():
         poolclass=StaticPool,
     )
 
-    session = sessionmaker(bind=engine)
+    session = sessionmaker(bind=engine, expire_on_commit=False)
     Base.metadata.create_all(bind=engine)
 
     db = session()
@@ -39,3 +41,17 @@ def client(session : Session):
             yield test_client
     finally:
         app.dependency_overrides.clear()
+
+@pytest.fixture
+def user(session: Session):
+    user = User(
+        username="testuser",
+        email="test@email.com",
+        password=hash_password("12345")
+    )
+
+    session.add(user)
+    session.commit()
+    session.close()
+
+    return user

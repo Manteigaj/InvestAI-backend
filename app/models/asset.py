@@ -20,8 +20,7 @@ class Asset(Base):
         UniqueConstraint(
             "ticker",
             "asset_type",
-            "exchange",
-            name="uq_asset_ticker_exchange_type"
+            name="uq_asset_ticker_type"
         ),
     )
 
@@ -42,11 +41,6 @@ class Asset(Base):
     price: Mapped[Decimal] = MappedColumn(
         Numeric(precision=10, scale=2),
         nullable=False
-    )
-
-    exchange: Mapped[str | None] = MappedColumn(
-        String(50),
-        nullable=True
     )
 
     asset_type: Mapped[AssetType] = MappedColumn(
