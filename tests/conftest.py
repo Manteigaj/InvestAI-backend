@@ -7,7 +7,7 @@ from app.db.base import Base
 from app.dependencies.database import get_db
 from app.main import app
 from app.core.security import hash_password
-from app.models.user import User
+from app.models import User, Portfolio
 
 @pytest.fixture
 def session():
@@ -55,3 +55,16 @@ def user(session: Session):
     session.close()
 
     return user
+
+@pytest.fixture
+def portfolio(session: Session, user):
+    portfolio = Portfolio(
+        name="test portfolio",
+        user_id=user.id
+    )
+
+    session.add(portfolio)
+    session.commit()
+    session.refresh(portfolio)
+
+    return portfolio
