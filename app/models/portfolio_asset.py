@@ -28,11 +28,6 @@ class PortfolioAsset(Base):
         nullable=False
     )
 
-    average_price: Mapped[Decimal] = MappedColumn(
-        Numeric(precision=10, scale=4),
-        nullable=False
-    )
-
     asset: Mapped["Asset"] = relationship(
         "Asset",
         back_populates="portfolio_asset",

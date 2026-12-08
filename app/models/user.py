@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from app.db.base import Base
 from sqlalchemy.orm import Mapped, MappedColumn, relationship
 from sqlalchemy import String

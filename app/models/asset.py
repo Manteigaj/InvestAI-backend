@@ -34,7 +34,7 @@ class Asset(Base):
     )
 
     name: Mapped[str] = MappedColumn(
-        String(20),
+        String(100),
         nullable=False
     )
 

@@ -1,7 +1,8 @@
-from app.models.asset import Asset
-from sqlalchemy.orm import Mapped, MappedColumn, relationship
-from sqlalchemy import String, ForeignKey
 from app.enums.asset_type import AssetType
+from app.models.asset import Asset
+from sqlalchemy.orm import Mapped, MappedColumn
+from sqlalchemy import ForeignKey
+
 
 class Crypto(Asset):
     __tablename__ = "crypto"
@@ -11,10 +12,6 @@ class Crypto(Asset):
         primary_key=True,
     )
 
-    blockchain: Mapped[str] = MappedColumn(
-        String(30)
-    )
-
     __mapper_args__ = {
-        "polymorphic_identity": "crypto",
+        "polymorphic_identity": AssetType.CRYPTO,
     }

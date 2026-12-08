@@ -1,6 +1,6 @@
 from app.models.asset import Asset
-from sqlalchemy.orm import Mapped, MappedColumn, relationship
-from sqlalchemy import String, ForeignKey
+from sqlalchemy.orm import Mapped, MappedColumn
+from sqlalchemy import ForeignKey
 from app.enums.asset_type import AssetType
 
 class RealStateFund(Asset):
@@ -13,6 +13,6 @@ class RealStateFund(Asset):
     )
 
     __mapper_args__ = {
-        "polymorphic_identity": "real_state_fund",
+        "polymorphic_identity": AssetType.RSF,
     }
 

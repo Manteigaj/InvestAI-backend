@@ -4,7 +4,7 @@ from typing import BinaryIO
 
 SECTION_MAP = {
         "EQUITIES — STOCKS": "STOCK",
-        "REAL ESTATE INVESTMENT TRUSTS (REITs / FIIs)": "FIIs",
+        "REAL ESTATE INVESTMENT TRUSTS (REITs / FIIs)": "REITs",
         "CRYPTO ASSETS — XP DIGITAL ASSETS": "CRYPTO"
     }
 
