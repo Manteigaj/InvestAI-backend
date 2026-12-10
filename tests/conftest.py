@@ -1,13 +1,15 @@
 import pytest
-from sqlalchemy import create_engine
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
+
+from app.core.security import hash_password
 from app.db.base import Base
 from app.dependencies.database import get_db
 from app.main import app
-from app.core.security import hash_password
-from app.models import User, Portfolio
+from app.models import Portfolio, User
+
 
 @pytest.fixture
 def session():
@@ -29,8 +31,9 @@ def session():
         Base.metadata.drop_all(bind=engine)
         engine.dispose()
 
+
 @pytest.fixture
-def client(session : Session):
+def client(session: Session):
     def get_db_override():
         return session
 
@@ -42,12 +45,11 @@ def client(session : Session):
     finally:
         app.dependency_overrides.clear()
 
+
 @pytest.fixture
 def user(session: Session):
     user = User(
-        username="testuser",
-        email="test@email.com",
-        password=hash_password("12345")
+        username="testuser", email="test@email.com", password=hash_password("12345")
     )
 
     session.add(user)
@@ -56,12 +58,10 @@ def user(session: Session):
 
     return user
 
+
 @pytest.fixture
 def portfolio(session: Session, user):
-    portfolio = Portfolio(
-        name="test portfolio",
-        user_id=user.id
-    )
+    portfolio = Portfolio(name="test portfolio", user_id=user.id)
 
     session.add(portfolio)
     session.commit()

@@ -1,22 +1,26 @@
-from fastapi import APIRouter, Depends, HTTPException, File, UploadFile
-from app.dependencies import get_current_user_by_id, get_db
-from app.services.portfolio import price_calculate
-from sqlalchemy.orm import Session
-from app.services.read_file import read_xp_investment_portfolio
 from dotenv import load_dotenv
-from app.models import Portfolio
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.dependencies import get_current_user_by_id, get_db
+from app.exceptions.portfolio import InvalidPortfolioFileError
+from app.models import Portfolio
+from app.parsers.xp_portfolio_parser import parse_xp_investment_portfolio
 from app.services.asset_service import save_assets
+from app.services.portfolio_service import price_calculate
+
 router = APIRouter()
 
 load_dotenv()
 
+
 @router.post("/portfolio/{portfolio_id}/upload")
 def upload(
-        portfolio_id: int,
-        file: UploadFile = File(...),
-        current_user=Depends(get_current_user_by_id),
-        db:Session = Depends(get_db)
+    portfolio_id: int,
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user_by_id),
+    db: Session = Depends(get_db),
 ):
 
     if not file.filename or not file.filename.lower().endswith(".xlsx"):
@@ -24,18 +28,21 @@ def upload(
 
     portfolio = db.scalar(
         select(Portfolio).where(
-            Portfolio.id == portfolio_id,
-            Portfolio.user_id == current_user.id)
+            Portfolio.id == portfolio_id, Portfolio.user_id == current_user.id
+        )
     )
 
     if portfolio is None:
         raise HTTPException(status_code=404, detail="portfolio not found")
 
     try:
-        assets = read_xp_investment_portfolio(file.file)
+        assets = parse_xp_investment_portfolio(file.file)
 
-    except Exception:
-        raise HTTPException(status_code=422, detail="Could not parse the Excel file")
+    except InvalidPortfolioFileError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
 
     finally:
         file.file.close()
@@ -47,9 +54,4 @@ def upload(
 
     save_assets(assets, portfolio_id, db)
 
-    return {
-        "message": "portfolio upload successful",
-        "portfolio_id": portfolio_id
-    }
-
-
+    return {"message": "portfolio upload successful", "portfolio_id": portfolio_id}

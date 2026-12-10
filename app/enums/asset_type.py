@@ -1,5 +1,6 @@
 from enum import Enum as PyEnum
 
+
 class AssetType(PyEnum):
     STOCK = "stock"
     CRYPTO = "crypto"

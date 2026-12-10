@@ -1,6 +1,13 @@
-from app.db.base import Base
-from sqlalchemy.orm import Mapped, MappedColumn, relationship
+from typing import TYPE_CHECKING
+
 from sqlalchemy import String
+from sqlalchemy.orm import Mapped, MappedColumn, relationship
+
+from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.portfolio import Portfolio
+
 
 class User(Base):
     __tablename__ = "user"
@@ -22,8 +29,6 @@ class User(Base):
         String(255),
         nullable=False,
     )
-    portfolio: Mapped[list["Portfolio"]] = relationship(
-        "Portfolio",
-        back_populates="user"
+    portfolio: Mapped[list[Portfolio]] = relationship(
+        "Portfolio", back_populates="user"
     )
-

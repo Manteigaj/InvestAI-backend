@@ -1,7 +1,8 @@
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import Mapped, MappedColumn
+
 from app.enums.asset_type import AssetType
 from app.models.asset import Asset
-from sqlalchemy.orm import Mapped, MappedColumn
-from sqlalchemy import ForeignKey
 
 
 class Crypto(Asset):

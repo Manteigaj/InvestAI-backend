@@ -1,21 +1,14 @@
 import os
-from dotenv import load_dotenv
-from app.db.base import Base
-#Models:
-from app.models.asset import Asset
-from app.models.crypto import Crypto
-from app.models.realStateFund import RealStateFund
-from app.models.stock import Stock
-from app.models.portfolio import Portfolio
-from app.models.user import User
-from app.models.portfolio_asset import PortfolioAsset
-
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from dotenv import load_dotenv
+from sqlalchemy import engine_from_config, pool
 
+import app.models  # noqa: F401
 from alembic import context
+from app.db.base import Base
+
+# Models:
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -37,8 +30,6 @@ config.set_main_option(
 # This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
-
-
 
 
 # add your model's MetaData object here
@@ -91,9 +82,7 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
+        context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()

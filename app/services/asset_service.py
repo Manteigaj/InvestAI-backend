@@ -1,36 +1,27 @@
-from app.models import Stock, Crypto, RealStateFund, PortfolioAsset
-from sqlalchemy.orm import Session
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-ASSET_MODELS = {
-    "stock": Stock,
-    "crypto": Crypto,
-    "reits": RealStateFund
-}
+from app.models import Crypto, PortfolioAsset, RealStateFund, Stock
 
-def save_assets(
-    assets: list[dict],
-    portfolio_id: int,
-    db: Session
-):
+ASSET_MODELS = {"stock": Stock, "crypto": Crypto, "reits": RealStateFund}
+
+
+def save_assets(assets: list[dict], portfolio_id: int, db: Session):
 
     for asset_data in assets:
-
         asset_type = asset_data["asset_type"].lower()
 
         asset_model = ASSET_MODELS[asset_type]
 
         asset = db.scalar(
-            select(asset_model).where(
-                asset_model.ticker == asset_data["Ticker"]
-            )
+            select(asset_model).where(asset_model.ticker == asset_data["Ticker"])
         )
 
         if asset is None:
             asset = asset_model(
                 ticker=asset_data["Ticker"],
                 name=asset_data["Name"],
-                price=asset_data["price"]
+                price=asset_data["price"],
             )
 
             db.add(asset)
@@ -39,7 +30,7 @@ def save_assets(
         portfolio_asset = db.scalar(
             select(PortfolioAsset).where(
                 PortfolioAsset.asset_id == asset.id,
-                PortfolioAsset.portfolio_id == portfolio_id
+                PortfolioAsset.portfolio_id == portfolio_id,
             )
         )
 
@@ -47,7 +38,7 @@ def save_assets(
             portfolio_asset = PortfolioAsset(
                 asset_id=asset.id,
                 portfolio_id=portfolio_id,
-                quantity=asset_data["Quantity"]
+                quantity=asset_data["Quantity"],
             )
 
             db.add(portfolio_asset)

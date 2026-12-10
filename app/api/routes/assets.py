@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+import os
+
 from brapi import AsyncBrapi, NotFoundError
 from dotenv import load_dotenv
-import os
+from fastapi import APIRouter, HTTPException
 
 load_dotenv()
 router = APIRouter()
@@ -12,6 +13,7 @@ if not api_key:
     raise ValueError("API_KEY not found")
 
 client = AsyncBrapi(api_key=api_key)
+
 
 @router.get("/quote/{ticker}")
 async def get_quote(ticker: str):

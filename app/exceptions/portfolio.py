@@ -1,0 +1,2 @@
+class InvalidPortfolioFileError(Exception):
+    pass

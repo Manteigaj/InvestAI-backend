@@ -1,16 +1,15 @@
 from app.core.config import create_access_token
 from app.models.portfolio import Portfolio
 
-def test_create_portfolio(client,user):
 
-    token = create_access_token(
-        {"sub": str(user.id)}
-    )
+def test_create_portfolio(client, user):
+
+    token = create_access_token({"sub": str(user.id)})
 
     response = client.post(
-        "/InvestAI/portfolio",
-        json= {"name": "portfolio name"},
-        headers={"Authorization": f"Bearer {token}"}
+        "/InvestAI/portfolios",
+        json={"name": "portfolio name"},
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert response.status_code == 201
@@ -21,25 +20,22 @@ def test_create_portfolio(client,user):
     assert data["id"] == user.id
     assert "id" in data
 
-def test_get_portfolio(client,user):
 
-    token = create_access_token(
-        {"sub": str(user.id)}
-    )
+def test_get_portfolio(client, user):
+
+    token = create_access_token({"sub": str(user.id)})
 
     response = client.get(
-        "/InvestAI/portfolios",
-        headers={"Authorization": f"Bearer {token}"}
+        "/InvestAI/portfolios", headers={"Authorization": f"Bearer {token}"}
     )
 
     assert response.status_code == 200
     assert response.json() == []
 
+
 def test_update_portfolio(client, portfolio, user):
 
-    token = create_access_token(
-        {"sub": str(user.id)}
-    )
+    token = create_access_token({"sub": str(user.id)})
 
     response = client.patch(
         f"/InvestAI/portfolio/{portfolio.id}",
@@ -55,16 +51,16 @@ def test_update_portfolio(client, portfolio, user):
     assert response.json()["name"] == "new portfolio name"
 
 
-def test_delete_portfolio(client, portfolio, db_session):
+def test_delete_portfolio(client, portfolio, session, user):
+    token = create_access_token({"sub": str(user.id)})
+
     response = client.delete(
-        f"/InvestAI/portfolio/{portfolio.id}"
+        f"/InvestAI/portfolio/{portfolio.id}",
+        headers={"Authorization": f"Bearer {token}"},
     )
 
     assert response.status_code == 204
 
-    deleted_portfolio = db_session.get(
-        Portfolio,
-        portfolio.id
-    )
+    deleted_portfolio = session.get(Portfolio, portfolio.id)
 
     assert deleted_portfolio is None

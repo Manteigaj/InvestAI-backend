@@ -8,16 +8,13 @@ def test_login(client: TestClient):
         json={
             "username": "test_user",
             "email": "test_user@email.com",
-            "password": "password123"
+            "password": "password123",
         },
     )
 
     response = client.post(
         "/InvestAI/login",
-        json={
-            "email": "test_user@email.com",
-            "password": "password123"
-        },
+        json={"email": "test_user@email.com", "password": "password123"},
     )
 
     assert response.status_code == 200
