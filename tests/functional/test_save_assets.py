@@ -3,7 +3,7 @@ from decimal import Decimal
 from sqlalchemy import select
 
 from app.models import PortfolioAsset, Stock
-from app.services.asset_service import save_assets
+from app.services.save_asset_service import save_assets
 
 
 def test_save_new_asset(session, portfolio):
@@ -17,7 +17,7 @@ def test_save_new_asset(session, portfolio):
         }
     ]
 
-    save_assets(assets=assets, portfolio_id=portfolio.id, db=session)
+    save_assets(assets, portfolio.id, session)
 
     stock = session.scalar(select(Stock).where(Stock.ticker == "PETR4"))
 
@@ -53,7 +53,7 @@ def test_reuse_existing_stock(session, portfolio):
         }
     ]
 
-    save_assets(assets=assets, portfolio_id=portfolio.id, db=session)
+    save_assets(assets, portfolio.id, session)
 
     stocks = session.scalars(select(Stock).where(Stock.ticker == "PETR4")).all()
 

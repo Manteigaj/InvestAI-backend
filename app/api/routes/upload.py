@@ -7,8 +7,11 @@ from app.dependencies import get_current_user_by_id, get_db
 from app.exceptions.portfolio import InvalidPortfolioFileError
 from app.models import Portfolio
 from app.parsers.xp_portfolio_parser import parse_xp_investment_portfolio
-from app.services.asset_service import save_assets
-from app.services.portfolio_service import price_calculate
+from app.services.calculate_price_service import (
+    calculate_portfolio_prices,
+    price_calculate,
+)
+from app.services.save_asset_service import save_assets
 
 router = APIRouter()
 
@@ -51,6 +54,8 @@ def upload(
         raise HTTPException(status_code=400, detail="the uploaded file is empty")
 
     assets = price_calculate(assets)
+
+    assets = calculate_portfolio_prices(assets)
 
     save_assets(assets, portfolio_id, db)
 

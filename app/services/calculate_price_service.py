@@ -15,24 +15,28 @@ def price_calculate(assets: list[dict]) -> list[dict]:
 
     client = Brapi(api_key=api_key)
 
-    ticker_list = []
-
-    for asset in assets:
-        ticker_list.append(asset["Ticker"])
-
+    ticker_list = [asset["Ticker"] for asset in assets]
     tickers_str = ",".join(ticker_list)
 
     quote = client.quote.retrieve(tickers=tickers_str)
 
-    prices = {}
-    for stock in quote.results:
-        prices[stock.symbol] = stock.regular_market_price
+    prices = {stock.symbol: stock.regular_market_price for stock in quote.results}
 
     for asset in assets:
         ticker = asset["Ticker"]
+
         if ticker in prices:
-            unit_price = prices[ticker]
-            asset["price"] = unit_price
-            asset["total_value"] = round(unit_price * asset["Quantity"], 2)
+            asset["price"] = prices[ticker]
+
+    return assets
+
+
+def calculate_portfolio_prices(assets: list[dict]) -> list[dict]:
+
+    for asset in assets:
+        unit_price = asset["price"]
+        quantity = asset["Quantity"]
+
+        asset["total_value"] = round(unit_price * quantity, 2)
 
     return assets
