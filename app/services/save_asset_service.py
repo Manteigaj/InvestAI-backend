@@ -39,6 +39,7 @@ def save_assets(assets: list[dict], portfolio_id: int, db: Session):
                 asset_id=asset.id,
                 portfolio_id=portfolio_id,
                 quantity=asset_data["Quantity"],
+                total_value=asset_data["total_value"],
             )
 
             db.add(portfolio_asset)
